@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TCN-XAI Forensics</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🛡️ TCN-IDS Neural Engine</h1>
+            <p>AI-Powered Intrusion Detection with Forensics</p>
+        </header>
+
+        <div class="card">
+            <h2>Analyze Traffic Sequence</h2>
+            <form action="/" method="post" enctype="multipart/form-data">
+                <div class="file-drop-area">
+                    <span class="fake-btn">Choose CSV</span>
+                    <span class="file-msg">or drag and drop here</span>
+                    <input class="file-input" type="file" name="file" accept=".csv" required>
+                </div>
+                <button type="submit" class="analyze-btn">RUN ANALYSIS</button>
+            </form>
+        </div>
+
+        {% if prediction %}
+        <div class="result-card {{ status_class }}">
+            <h2>Analysis Result</h2>
+            <div class="prediction">{{ prediction }}</div>
+            <div class="confidence">{{ confidence }}</div>
+
+            {% if xai_data %}
+            <div class="chart-container" style="position: relative; height:300px; width:100%; margin-top: 20px;">
+                <canvas id="xaiChart"></canvas>
+            </div>
+            {% endif %}
+        </div>
+        {% endif %}
+    </div>
+
+    <script>
+        // File upload UI logic
+        const fileInput = document.querySelector('.file-input');
+        const fileMsg = document.querySelector('.file-msg');
+        fileInput.addEventListener('change', () => {
+            if (fileInput.files.length > 0) fileMsg.textContent = fileInput.files[0].name;
+        });
+
+        // Chart.js Logic for XAI
+        {% if xai_data %}
+            const ctx = document.getElementById('xaiChart').getContext('2d');
+            const labels = {{ xai_labels | safe }};
+            const data = {{ xai_data | safe }};
+            
+            // Color logic: Red for positive (Attack contributor), Blue for negative
+            const bgColors = data.map(val => val > 0 ? 'rgba(248, 81, 73, 0.7)' : 'rgba(88, 166, 255, 0.5)');
+            const borderColors = data.map(val => val > 0 ? 'rgba(248, 81, 73, 1)' : 'rgba(88, 166, 255, 1)');
+
+            new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Attack Contribution Score',
+                        data: data,
+                        backgroundColor: bgColors,
+                        borderColor: borderColors,
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: { 
+                            beginAtZero: true, 
+                            grid: { color: '#30363d' },
+                            ticks: { color: '#c9d1d9' }
+                        },
+                        x: {
+                            ticks: { color: '#c9d1d9', font: {size: 10} }
+                        }
+                    },
+                    plugins: {
+                        legend: { display: false },
+                        title: {
+                            display: true,
+                            text: 'Top Risk Factors (Why did the AI flag this?)',
+                            color: '#c9d1d9',
+                            font: { size: 14 }
+                        }
+                    }
+                }
+            });
+        {% endif %}
+    </script>
+</body>
+</html>

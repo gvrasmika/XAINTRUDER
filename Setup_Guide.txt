@@ -1,0 +1,18 @@
+For this project we have used python 3.10.0 no other version should be there in your system 
+open system >>> app>>> installed app >>> search for python if you have anyother version other than 3.10.0 deleted and even delete 3.10.0 installed again.
+
+while installing the version of python 3.10.0 >> add path to the python 3.10.0 
+
+
+now open C591 folder donot open any other folder, I repeat c591 
+
+
+once opened look for python version code :- *python --version (inside the terminal)
+
+code :- *pip install -r requirements.txt(download all the libraries)
+
+*once downloaded then type 
+
+python app.py press enter after that 
+
+(*) are the code 
